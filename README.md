@@ -7,6 +7,13 @@
 
 **Teti Sound by Peña Protocol.**
 
+## Descargar
+
+La última versión está en [Releases](https://github.com/penaprotocol142/teti-sound/releases/latest). Baja el APK y ábrelo desde el teléfono.
+
+Por ahora es un build de prueba firmado con la llave de depuración de Android: sirve para probarlo, no para distribuirlo. Cuando exista la versión firmada con la llave del proyecto habrá que desinstalar esta antes de ponerla.
+
+Si el proyecto te sirve y quieres que siga, puedes invitarme un café en [Ko-fi](https://ko-fi.com/penaprotocol).
 Reproductor de música para Android que suena con un motor de audio propio encima de Media3: ecualizador paramétrico de hasta 32 bandas, AutoEq, efectos, un perfil de sonido guardado por salida, letras, carátulas y una mascota que vive dentro del reproductor. Sin cuenta, sin servidores y sin analítica. Interfaz en español.
 
 Versión actual: **29.50** (versionCode 2950).

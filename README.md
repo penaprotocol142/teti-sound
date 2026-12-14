@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/horizontal-claro.svg">
+  <img src="docs/logo/horizontal.svg" alt="Peña Protocol" width="360">
+</picture>
+
 # Teti Sound
 
 **Teti Sound by Peña Protocol.**

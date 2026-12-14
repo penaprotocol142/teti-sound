@@ -99,33 +99,6 @@ app/src/test        pruebas unitarias
 app/libs/legacy.jar clases compiladas pendientes de pasar a fuente
 ```
 
-## Apoyar el proyecto
-
-Teti Sound es gratis, sin cuenta, sin anuncios y sin nada que comprar dentro. Si te sirve y quieres que siga, puedes apoyarlo. Es opcional.
-
-**Los campos marcados entre `<` y `>` son marcadores que se reemplazan antes de publicar. Si aparece uno así en la versión publicada, es un error: avísame.**
-
-### Ko-fi
-
-- Enlace: `<PENDIENTE-ENLACE-KOFI>`
-
-### Criptomonedas
-
-Cada dirección va con su red. Si envías por otra red, el dinero se pierde y no se puede recuperar.
-
-| Moneda | Red | Dirección |
-| --- | --- | --- |
-| BTC | Bitcoin, red on-chain | `<PENDIENTE-DIRECCION-BTC>` |
-| USDT | TRON (TRC20) | `<PENDIENTE-DIRECCION-USDT-TRC20>` |
-| USDT | BNB Smart Chain (BEP20) | `<PENDIENTE-DIRECCION-USDT-BEP20>` |
-
-### Pago Móvil (Venezuela)
-
-- Banco: `<PENDIENTE-BANCO>`
-- Teléfono: `<PENDIENTE-TELEFONO>`
-- Cédula o RIF: `<PENDIENTE-CEDULA>`
-- Titular: `<PENDIENTE-TITULAR>`
-
 ## Privacidad
 
 Ver [PRIVACY.md](PRIVACY.md). Tu música, tus ajustes, tus letras y tus carátulas se quedan en el teléfono. No hay servidores, cuentas ni analítica. Internet solo se usa en Música en línea y en Teti Play.
@@ -134,7 +107,7 @@ Ver [PRIVACY.md](PRIVACY.md). Tu música, tus ajustes, tus letras y tus carátul
 
 GPL-3.0-or-later. Ver [LICENSE](LICENSE). Teti Sound usa [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor), que es GPL-3.0, así que el proyecto completo se distribuye bajo GPL-3 con su código fuente.
 
-Copyright (C) 2026 Luis Peña (Peña Protocol).
+Copyright (C) 2026 Peña Protocol.
 
 ## Avisos y créditos
 

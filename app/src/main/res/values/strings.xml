@@ -1,0 +1,4 @@
+<resources><string name="app_name">Teti Sound</string>    <string name="sc_pp">Play / Pausa</string>
+    <string name="sc_fx">Efectos</string>
+    <string name="sc_lib">Biblioteca</string>
+</resources>

@@ -1,0 +1,143 @@
+# Teti Sound
+
+**Teti Sound by Peña Protocol.**
+
+Reproductor de música para Android que suena con un motor de audio propio encima de Media3: ecualizador paramétrico de hasta 32 bandas, AutoEq, efectos, un perfil de sonido guardado por salida, letras, carátulas y una mascota que vive dentro del reproductor. Sin cuenta, sin servidores y sin analítica. Interfaz en español.
+
+Versión actual: **29.50** (versionCode 2950).
+
+## Teti
+
+Teti es la mascota del reproductor: un personaje atrapado dentro de la app que baila con tu música, canta la letra y tiene su propia pantalla grande. La primera vez que abres la app te cuenta su historia en un cómic, y puedes repetirlo desde Ajustes.
+
+## Funciones
+
+### Biblioteca
+
+- Pistas, Álbumes, Artistas y Listas, con cinco estilos de presentación: Lista, Compacta, Cuadrícula, Cartelera y 3D.
+- Favoritas, listas propias y vistas inteligentes: Más escuchadas, Reproducidas hace poco, Añadidas hace poco, Nunca reproducidas, Sin pérdida (FLAC, WAV), Posibles duplicadas, Sin etiquetas y Sin carátula.
+- Búsqueda y orden, con las etiquetas leídas del propio archivo. Nada se sube a ningún sitio.
+- Letras sincronizadas con editor dentro de la app: pegas o escribes la letra y marcas cuándo empieza cada línea. Se guarda como `.lrc` junto a la canción.
+- Editor de carátulas.
+
+### Sonido
+
+- Ecualizador paramétrico de hasta 32 bandas, con tipo de filtro, frecuencia, Q, ganancia y canal por banda. Las bandas se pueden añadir y borrar.
+- Base AutoEq con 8.848 auriculares, búsqueda por marca o modelo e importación de perfiles propios. Ver [NOTICE.md](NOTICE.md).
+- Presets por canción y por salida: el ajuste de una canción concreta, o el de cada salida (parlante, cable, cada audífono Bluetooth), se carga solo.
+- Efectos: refuerzo de graves, brillo, espacial 3D, mono y balance, con limitador y su indicador.
+- Modo bit-perfect USB en Android 14 o superior.
+- Tres modos de uso (Ahorro, Balanceado, Rendimiento) que cambian solo las animaciones de la interfaz. El audio es idéntico en los tres.
+
+### Teti
+
+- Mascota animada con gestos, bailes y trajes, y pantalla grande con menú circular y skins.
+- Historia en cómic la primera vez que abres la app, repetible desde Ajustes.
+- Skins y fondos, con cambio de skin deslizando sobre Teti.
+- Consejos dentro de la app: cada control trae una explicación de qué hace, cuánto moverlo y qué escuchar.
+
+### Sistema
+
+- Reproducción en primer plano con controles en la notificación.
+- Android Auto y dos widgets.
+- Accesos directos y temporizador de sueño.
+- Respaldo y restauración de ajustes a un archivo, y exportación de listas y estadísticas.
+
+### Música en línea (opcional)
+
+- Audius, catálogo abierto sin cuenta.
+- Radio por internet con Radio Browser.
+- Teti Play: búsqueda y reproducción con NewPipeExtractor. Solo reproduce: no guarda audio en el teléfono.
+
+## Estado
+
+Proyecto en desarrollo activo, versión 29.50.
+
+Probado en:
+
+- Moto G86 Power, Android 16. Es el teléfono donde más se ha usado.
+- Infinix Zero 8, Android 10. La app funciona, con una excepción: Teti Play no carga los resultados de búsqueda en ese teléfono. Audius y la radio sí funcionan ahí. Sigue sin resolver.
+
+No está probado en otros teléfonos. Si algo falla en el tuyo, sirve saberlo.
+
+Todavía no hay APK publicado. El árbol depende de `app/libs/legacy.jar`, clases compiladas de versiones anteriores de este mismo proyecto cuya fuente se está recuperando (ver [NOTICE.md](NOTICE.md)). Mientras esa fuente no esté en el repositorio, aquí no se publican binarios.
+
+## Compilar
+
+Requisitos: JDK 17 y Android SDK 35 (`compileSdk` y `targetSdk` 35, `minSdk` 26). El wrapper usa Gradle 8.9 y lo descarga solo.
+
+```bash
+./gradlew :app:assembleDebug           # compila el APK
+./gradlew :app:testDebugUnitTest       # pruebas unitarias (JUnit + Robolectric)
+```
+
+Para una versión de release, la firma no está en el repositorio. Crea un `keystore.properties` fuera del control de versiones (ya está en `.gitignore`) y conéctalo en `app/build.gradle.kts` con un `signingConfig`. Sin eso, el release sale sin firmar.
+
+Compilado en un clon limpio con JDK 17 y Android SDK 35, verificado el 14 de diciembre de 2026 con `./gradlew :app:assembleDebug`.
+
+El build va justo de memoria: necesita alrededor de 800 MB de heap y en una máquina de 2 GB con un solo núcleo termina, pero con el heap al límite. El `gradle.properties` del proyecto ya viene preparado para eso (`daemon=false`, `kotlin.compiler.execution.strategy=in-process`, `workers.max=1`, `Xmx800m`). Si compilas en una máquina pequeña, no le subas esos valores sin necesidad; si tienes memoria de sobra, súbelos y tardará menos.
+
+### Pruebas
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+Estado hoy: 43 pruebas, 43 pasan.
+
+Las pruebas unitarias corren con `-Xverify:none` (ver `tasks.withType<Test>()` al final de `app/build.gradle.kts`). El motivo: `DspBridge` y `AudioTrackItem` vienen de `app/libs/legacy.jar`, compiladas sin stack map frames, y el verificador de la JVM se niega a cargarlas. Desactivar la verificación solo en las pruebas permite que corran. No afecta al APK ni al código de la app, que en el teléfono funciona porque D8 genera el dex igual con un aviso. Es una muleta temporal: cuando esa fuente se recupere y el jar se regenere, se quita.
+
+Dos cosas que conviene saber antes de escribir una prueba nueva:
+- El formato de `peqP` es de seis valores por banda: tipo, frecuencia, Q, ganancia, canal y un sexto que es el interruptor de la banda. Si ese sexto no vale 1, la banda se ignora y verás un ecualizador plano que no es un fallo de la app.
+- Las pruebas de UI ponen a cero la escala de animaciones del sistema antes de arrancar. Sin eso, Compose nunca llega a estado idle porque Teti no deja de animar, y la prueba se cae por tiempo de espera.
+
+## Estructura
+
+```
+app/src/main        código y recursos
+app/src/test        pruebas unitarias
+app/libs/legacy.jar clases compiladas pendientes de pasar a fuente
+```
+
+## Apoyar el proyecto
+
+Teti Sound es gratis, sin cuenta, sin anuncios y sin nada que comprar dentro. Si te sirve y quieres que siga, puedes apoyarlo. Es opcional.
+
+**Los campos marcados entre `<` y `>` son marcadores que se reemplazan antes de publicar. Si aparece uno así en la versión publicada, es un error: avísame.**
+
+### Ko-fi
+
+- Enlace: `<PENDIENTE-ENLACE-KOFI>`
+
+### Criptomonedas
+
+Cada dirección va con su red. Si envías por otra red, el dinero se pierde y no se puede recuperar.
+
+| Moneda | Red | Dirección |
+| --- | --- | --- |
+| BTC | Bitcoin, red on-chain | `<PENDIENTE-DIRECCION-BTC>` |
+| USDT | TRON (TRC20) | `<PENDIENTE-DIRECCION-USDT-TRC20>` |
+| USDT | BNB Smart Chain (BEP20) | `<PENDIENTE-DIRECCION-USDT-BEP20>` |
+
+### Pago Móvil (Venezuela)
+
+- Banco: `<PENDIENTE-BANCO>`
+- Teléfono: `<PENDIENTE-TELEFONO>`
+- Cédula o RIF: `<PENDIENTE-CEDULA>`
+- Titular: `<PENDIENTE-TITULAR>`
+
+## Privacidad
+
+Ver [PRIVACY.md](PRIVACY.md). Tu música, tus ajustes, tus letras y tus carátulas se quedan en el teléfono. No hay servidores, cuentas ni analítica. Internet solo se usa en Música en línea y en Teti Play.
+
+## Licencia
+
+GPL-3.0-or-later. Ver [LICENSE](LICENSE). Teti Sound usa [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor), que es GPL-3.0, así que el proyecto completo se distribuye bajo GPL-3 con su código fuente.
+
+Copyright (C) 2026 Luis Peña (Peña Protocol).
+
+## Avisos y créditos
+
+En [NOTICE.md](NOTICE.md) están los avisos de terceros: AutoEq (MIT, Jaakko Pasanen) y la base de 8.848 auriculares, NewPipeExtractor (GPL-3.0), Audius y Radio Browser como servicios de terceros, y el estado de `legacy.jar`.
+
+Teti Sound no tiene relación con Sony, Google, YouTube, Audius, Moondrop ni con las demás marcas que aparecen en la app. Los servicios de terceros pueden cambiar sin aviso y dejar de funcionar.

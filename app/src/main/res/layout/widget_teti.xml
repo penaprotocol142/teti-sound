@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:background="@drawable/widget_bg" android:padding="8dp">
+    <ImageView android:id="@+id/w_art" android:layout_width="48dp" android:layout_height="48dp" android:scaleType="centerCrop" android:src="@mipmap/ic_launcher" android:layout_marginEnd="8dp"/>
+    <LinearLayout android:id="@+id/w_open" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="end"/>
+        <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#C8D0DC" android:textSize="12sp" android:singleLine="true" android:ellipsize="end"/>
+    </LinearLayout>
+    <ImageButton android:id="@+id/w_prev" android:layout_width="40dp" android:layout_height="40dp" android:background="#00000000" android:src="@android:drawable/ic_media_previous" android:contentDescription="Anterior"/>
+    <ImageButton android:id="@+id/w_play" android:layout_width="44dp" android:layout_height="44dp" android:background="#00000000" android:src="@android:drawable/ic_media_play" android:contentDescription="Play o pausa"/>
+    <ImageButton android:id="@+id/w_next" android:layout_width="40dp" android:layout_height="40dp" android:background="#00000000" android:src="@android:drawable/ic_media_next" android:contentDescription="Siguiente"/>
+</LinearLayout>

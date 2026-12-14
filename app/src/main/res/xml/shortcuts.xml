@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="pp" android:enabled="true" android:shortcutShortLabel="@string/sc_pp">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.penaprotocol.tetisound" android:targetClass="com.audiophile.ldacplayer.ShortcutActivity">
+            <extra android:name="a" android:value="pp"/>
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="fx" android:enabled="true" android:shortcutShortLabel="@string/sc_fx">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.penaprotocol.tetisound" android:targetClass="com.audiophile.ldacplayer.ShortcutActivity">
+            <extra android:name="a" android:value="fx"/>
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="lib" android:enabled="true" android:shortcutShortLabel="@string/sc_lib">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.penaprotocol.tetisound" android:targetClass="com.audiophile.ldacplayer.ShortcutActivity">
+            <extra android:name="a" android:value="lib"/>
+        </intent>
+    </shortcut>
+</shortcuts>

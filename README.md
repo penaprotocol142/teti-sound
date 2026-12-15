@@ -11,7 +11,7 @@
 
 La última versión está en [Releases](https://github.com/penaprotocol142/teti-sound/releases/latest). Baja el APK y ábrelo desde el teléfono.
 
-Por ahora es un build de prueba firmado con la llave de depuración de Android: sirve para probarlo, no para distribuirlo. Cuando exista la versión firmada con la llave del proyecto habrá que desinstalar esta antes de ponerla.
+El APK va firmado con la llave del proyecto. A partir de esta versión las actualizaciones se instalan encima sin desinstalar; si vienes de una versión de prueba anterior, desinstálala una vez.
 
 Si el proyecto te sirve y quieres que siga, puedes invitarme un café en [Ko-fi](https://ko-fi.com/penaprotocol).
 

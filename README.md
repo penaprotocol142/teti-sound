@@ -19,6 +19,10 @@ Reproductor de música para Android que suena con un motor de audio propio encim
 
 Versión actual: **29.50** (versionCode 2950).
 
+## Capturas
+
+<img src="docs/screenshots/biblioteca-orbital.jpg" alt="Biblioteca en vista orbital" width="160"> <img src="docs/screenshots/efectos-medidor.jpg" alt="Efectos con medidor de salida" width="160"> <img src="docs/screenshots/parametrico.jpg" alt="Ecualizador paramétrico de 32 bandas" width="160"> <img src="docs/screenshots/reproductor-letra.jpg" alt="Reproductor con la letra en pantalla" width="160"> <img src="docs/screenshots/teti-escenario.jpg" alt="Teti en su escenario" width="160">
+
 ## Teti
 
 Teti es la mascota del reproductor: un personaje atrapado dentro de la app que baila con tu música, canta la letra y tiene su propia pantalla grande. La primera vez que abres la app te cuenta su historia en un cómic, y puedes repetirlo desde Ajustes.

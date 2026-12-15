@@ -4,6 +4,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,7 +78,9 @@ object Online {
             val o = arr.getJSONObject(i)
             if (o.optBoolean("is_streamable", true).not() || o.optBoolean("is_delete", false)) continue
             val id = o.optString("id"); if (id.isBlank()) continue
-            val art = o.optJSONObject("artwork")?.optString("150x150")?.takeIf { it.isNotBlank() }
+            // la caratula mas grande que haya: en el reproductor la de 150 se ve borrosa
+            val artwork = o.optJSONObject("artwork")
+            val art = listOf("480x480", "150x150", "1000x1000").firstNotNullOfOrNull { k -> artwork?.optString(k)?.takeIf { it.isNotBlank() } }
             val dur = o.optInt("duration", 0)
             out.add(OTrack(id, o.optString("title", "Sin título"), o.optJSONObject("user")?.optString("name") ?: "Audius", art,
                 "https://api.audius.co/v1/tracks/$id/stream?app_name=$APP", (o.optString("genre").takeIf { it.isNotBlank() } ?: "Audius") + (if (dur > 0) " · " + (dur / 60) + ":" + (dur % 60).toString().padStart(2, '0') else "") + " · ▶ " + o.optInt("play_count", 0) + " · ★ " + o.optInt("favorite_count", 0), o.optInt("play_count", 0), o.optInt("favorite_count", 0)))
@@ -116,21 +121,110 @@ object Online {
             t.art?.let { mb.setArtworkUri(Uri.parse(it)) }
             MediaItem.Builder().setMediaId(t.url).setUri(t.url).setMediaMetadata(mb.build()).build()
         }
-        // para que el reproductor principal muestre la pista, se suma (sin duplicar) a la lista actual
+        // para que el reproductor principal muestre la pista, se suma (sin duplicar) a la lista actual.
+        // Con el contexto de la aplicacion la lista no se encuentra (se busca en la pantalla), asi que
+        // la pista no entraba y el reproductor se quedaba sin titulo ni caratula.
+        var tl: SnapshotStateList<AudioTrackItem>? = null
         try {
-            val tl = Extras.trackList(if (list.any { it.url.startsWith("ytm://") }) ctx else app)
+            tl = Extras.trackList(ctx)
             if (tl != null) {
                 val have = tl.map { it.uri.toString() }.toHashSet()
                 tl.addAll(list.filter { it.url !in have }.map { AudioTrackItem(Uri.parse(it.url), it.title, it.artist, if (live) "Radio en línea" else if (it.url.startsWith("ytm://")) "Teti Play" else "Audius", it.title, null) })
             }
         } catch (t: Throwable) { }
         try { list.getOrNull(idx)?.let { YtHook.remember(app, listOf(it)) }; YtHook.prefetchCovers(ctx, list, idx) } catch (t: Throwable) { }
-        val go = { c: MediaController -> c.setMediaItems(items, idx.coerceIn(0, items.size - 1), 0L); c.prepare(); c.play() }
+        val go = { c: MediaController -> c.setMediaItems(items, idx.coerceIn(0, items.size - 1), 0L); c.prepare(); c.play(); covers(app, c, tl, list, idx, live) }
         val c0 = controller
         if (c0 != null && c0.isConnected) { go(c0); return }
         val f = MediaController.Builder(app, SessionToken(app, ComponentName(app, PlaybackService::class.java))).buildAsync()
         f.addListener({ try { val c = f.get(); controller = c; go(c) } catch (t: Throwable) { Extras.msg.value = "No se pudo conectar con el reproductor" } }, androidx.core.content.ContextCompat.getMainExecutor(app))
     }
+
+    /** Baja la caratula de la pista que suena (y de las siguientes) y la deja puesta en el reproductor,
+     *  en la notificacion y en la pantalla de bloqueo. La pista que ve el sistema lleva la imagen
+     *  dentro (artworkData), igual que la caratula sacada de un archivo del telefono. */
+    private fun covers(app: Context, c: MediaController, tl: SnapshotStateList<AudioTrackItem>?, list: List<OTrack>, idx: Int, live: Boolean) {
+        Thread {
+            val main = Handler(Looper.getMainLooper())
+            for (i in idx until minOf(list.size, idx + 12)) {
+                val t = list[i]
+                val url = t.art
+                var bytes = if (url != null && url.startsWith("http")) OnlineArt.bytes(app, url) else null
+                // radio: si la emisora no trae logo, o el enlace esta caido, se arma uno con su inicial
+                if (bytes == null && live) bytes = OnlineArt.placeholder(t.title)
+                if (bytes == null) continue
+                val bm = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+                main.post {
+                    try {
+                        if (tl != null) {
+                            val k = tl.indexOfFirst { it.uri.toString() == t.url }
+                            if (k >= 0 && tl[k].artwork == null) tl[k] = tl[k].copy(artwork = bm)
+                        }
+                    } catch (e: Throwable) { }
+                    try {
+                        if (c.isConnected) {
+                            val j = (0 until c.mediaItemCount).firstOrNull { c.getMediaItemAt(it).mediaId == t.url }
+                            val cur = if (j != null) c.getMediaItemAt(j) else null
+                            if (j != null && cur != null && cur.mediaMetadata.artworkData == null) {
+                                val md = cur.mediaMetadata.buildUpon().setArtworkData(bytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER).build()
+                                c.replaceMediaItem(j, cur.buildUpon().setMediaMetadata(md).build())
+                            }
+                        }
+                    } catch (e: Throwable) { }
+                }
+            }
+        }.start()
+    }
+}
+
+/** Caratula de una pista en linea (Audius): se baja una vez, se guarda en disco y se reutiliza. */
+object OnlineArt {
+    private val mem = HashMap<String, ByteArray>()
+    private fun file(ctx: Context, url: String) = java.io.File(java.io.File(ctx.cacheDir, "oart").also { it.mkdirs() }, Integer.toHexString(url.hashCode()) + "-" + url.length + ".jpg")
+    fun bytes(ctx: Context, url: String): ByteArray? {
+        synchronized(mem) { mem[url]?.let { return it } }
+        val f = file(ctx, url)
+        if (f.exists()) {
+            val b = try { f.readBytes() } catch (t: Throwable) { null }
+            if (b != null && b.isNotEmpty()) { synchronized(mem) { mem[url] = b }; return b }
+        }
+        return try {
+            val c = URL(url).openConnection() as HttpURLConnection
+            c.connectTimeout = 8000; c.readTimeout = 12000
+            c.setRequestProperty("User-Agent", "TetiSound/29.51")
+            if (c.responseCode !in 200..299) { AppLog.i("Caratula en linea: HTTP " + c.responseCode + " en " + url); return null }
+            val raw = c.inputStream.use { it.readBytes() }
+            val bm = BitmapFactory.decodeByteArray(raw, 0, raw.size)
+            if (bm == null) { AppLog.i("Caratula en linea: no se pudo decodificar " + url); return null }
+            val m = Math.max(bm.width, bm.height)
+            val small = if (m > 512) Bitmap.createScaledBitmap(bm, bm.width * 512 / m, bm.height * 512 / m, true) else bm
+            val o = java.io.ByteArrayOutputStream()
+            small.compress(Bitmap.CompressFormat.JPEG, 88, o)
+            val out = o.toByteArray()
+            try { f.writeBytes(out) } catch (t: Throwable) { }
+            synchronized(mem) { if (mem.size > 40) mem.clear(); mem[url] = out }
+            AppLog.i("Caratula en linea: ok " + url)
+            out
+        } catch (t: Throwable) { AppLog.i("Caratula en linea: " + t.javaClass.simpleName + " " + (t.message ?: "") + " en " + url); null }
+    }
+
+    /** Respaldo para una emisora que no trae logo (o lo trae caido): su inicial sobre un color
+     *  sacado del nombre, con dos ondas de radio de fondo. Va por el mismo camino que una caratula
+     *  de verdad, asi que llega al reproductor, a la notificacion y a la pantalla de bloqueo. */
+    fun placeholder(name: String): ByteArray? = try {
+        val bm = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(bm)
+        val pal = intArrayOf(0xFF1E3A5F.toInt(), 0xFF4A2C6D.toInt(), 0xFF14524B.toInt(), 0xFF6B2D2D.toInt(), 0xFF2F4858.toInt(), 0xFF5A4A1E.toInt())
+        cv.drawColor(pal[Math.abs(name.hashCode()) % pal.size])
+        val ondas = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 12f; color = 0x26FFFFFF }
+        cv.drawCircle(256f, 256f, 215f, ondas); cv.drawCircle(256f, 256f, 160f, ondas)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 290f; textAlign = Paint.Align.CENTER; typeface = android.graphics.Typeface.DEFAULT_BOLD }
+        val ini = name.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "R"
+        cv.drawText(ini, 256f, 256f - (p.descent() + p.ascent()) / 2f, p)
+        val o = java.io.ByteArrayOutputStream()
+        bm.compress(Bitmap.CompressFormat.JPEG, 88, o)
+        o.toByteArray()
+    } catch (t: Throwable) { AppLog.i("Caratula de radio: " + t.javaClass.simpleName + " " + (t.message ?: "")); null }
 }
 
 private val artCache = HashMap<String, Bitmap?>()
@@ -303,7 +397,7 @@ fun OnlineDialog(onClose: () -> Unit, initialQuery: String = "") {
                             itemsIndexed(items) { i, t ->
                                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
                                     if (t.url.startsWith("yta://")) { query = t.title; ytType = 0; reload++; return@clickable }
-                                    if (mode != 1) Online.play(ctx, items, i, false) else Online.play(ctx, listOf(t), 0, true)
+                                    if (mode != 1) Online.play(ctx, items, i, false) else Online.play(ctx, items, i, true)
                                     android.widget.Toast.makeText(ctx, "Reproduciendo: " + t.title, android.widget.Toast.LENGTH_SHORT).show()
                                 }.padding(vertical = 6.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                     OCover(t.art, if (mode != 1) Icons.Rounded.MusicNote else Icons.Rounded.Radio)

@@ -19,6 +19,17 @@ Reproductor de música para Android que suena con un motor de audio propio encim
 
 Versión actual: **29.53** (versionCode 2953).
 
+## Donaciones
+
+Si Teti Sound te sirve, también puedes aportar en cripto. Manda siempre por la red que dice cada fila: si usas otra, el dinero se pierde y no hay forma de recuperarlo.
+
+| | Red | Dirección |
+|:--|:--|:--|
+| <img src="https://img.shields.io/badge/Bitcoin-F7931A?logo=bitcoin&logoColor=white" alt="Bitcoin" height="20"> | Bitcoin | `bc1qtu7w5pkeze5u6v083x7qen76xvas6znv0ljck0` |
+| <img src="https://img.shields.io/badge/Ethereum-627EEA?logo=ethereum&logoColor=white" alt="Ethereum" height="20"> | ETH, BNB, Polygon y demás redes EVM | `0x42F46837a39e68fC2B0ed8bc9eE0e8a261BF2a3A` |
+| <img src="https://img.shields.io/badge/USDT-26A17B?logo=tether&logoColor=white" alt="USDT" height="20"> | TRON (TRC20) | `TMZZoN9HXuATaZV56Dm7hjMB9J7yaMdb1R` |
+| <img src="https://img.shields.io/badge/Solana-9945FF?logo=solana&logoColor=white" alt="Solana" height="20"> | Solana | `EqXJdWHXLLRMJG2tu2sksXgc3iSNS6gSoToPzXQDnEXk` |
+
 ## Capturas
 
 <img src="docs/screenshots/biblioteca-orbital.jpg" alt="Biblioteca en vista orbital" width="160"> <img src="docs/screenshots/efectos-medidor.jpg" alt="Efectos con medidor de salida" width="160"> <img src="docs/screenshots/parametrico.jpg" alt="Ecualizador paramétrico de 32 bandas" width="160"> <img src="docs/screenshots/reproductor-letra.jpg" alt="Reproductor con la letra en pantalla" width="160"> <img src="docs/screenshots/teti-escenario.jpg" alt="Teti en su escenario" width="160"> <img src="docs/screenshots/skins.jpg" alt="Selector de skins con Algodón de Azúcar" width="160"> <img src="docs/screenshots/letra-editor.jpg" alt="Editor de letra LRC con líneas sincronizadas" width="160">

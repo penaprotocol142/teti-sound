@@ -21,7 +21,7 @@ Versión actual: **29.50** (versionCode 2950).
 
 ## Capturas
 
-<img src="docs/screenshots/biblioteca-orbital.jpg" alt="Biblioteca en vista orbital" width="160"> <img src="docs/screenshots/efectos-medidor.jpg" alt="Efectos con medidor de salida" width="160"> <img src="docs/screenshots/parametrico.jpg" alt="Ecualizador paramétrico de 32 bandas" width="160"> <img src="docs/screenshots/reproductor-letra.jpg" alt="Reproductor con la letra en pantalla" width="160"> <img src="docs/screenshots/teti-escenario.jpg" alt="Teti en su escenario" width="160">
+<img src="docs/screenshots/biblioteca-orbital.jpg" alt="Biblioteca en vista orbital" width="160"> <img src="docs/screenshots/efectos-medidor.jpg" alt="Efectos con medidor de salida" width="160"> <img src="docs/screenshots/parametrico.jpg" alt="Ecualizador paramétrico de 32 bandas" width="160"> <img src="docs/screenshots/reproductor-letra.jpg" alt="Reproductor con la letra en pantalla" width="160"> <img src="docs/screenshots/teti-escenario.jpg" alt="Teti en su escenario" width="160"> <img src="docs/screenshots/skins.jpg" alt="Selector de skins con Algodón de Azúcar" width="160"> <img src="docs/screenshots/letra-editor.jpg" alt="Editor de letra LRC con líneas sincronizadas" width="160">
 
 ## Teti
 

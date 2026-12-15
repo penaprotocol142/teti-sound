@@ -12,8 +12,8 @@ android {
         applicationId = "com.penaprotocol.tetisound"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2950
-        versionName = "29.50"
+        versionCode = 2953
+        versionName = "29.53"
     }
 
     buildFeatures { compose = true }

@@ -405,7 +405,11 @@ class DspAudioProcessor : AudioProcessor {
         val b = input.order(ByteOrder.nativeOrder())
         val e1 = exp(-1005.3096491487338 / fs); val e2 = exp(-15707.963267948966 / fs)
         val c1 = 1.0 - e1; val c2 = 1.0 - e2
-        var pb = 0.0; var pm = 0.0; var pt = 0.0
+        // El medidor de ritmo se calcula en ventanas de ~20 ms dentro del bloque, con la caida medida
+        // en segundos. Antes la caida era "por bloque": con FLAC (bloques de 4096 muestras) el medidor
+        // caia 3-4 veces mas despacio que con MP3 (1152) y se veia lento y desfasado.
+        val winFrames = max(1, (fs * 0.020).roundToInt())
+        var wN = 0; var pbW = 0.0; var pmW = 0.0; var ptW = 0.0
         val anOn = autoMode > 0; val anK = 1.0 / (6.0 * fs)
         for (i in 0 until frames) {
             val l: Double; val r: Double
@@ -418,7 +422,9 @@ class DspAudioProcessor : AudioProcessor {
             mLp1 += (mono - mLp1) * c1; mLp2 += (mono - mLp2) * c2
             if (DspMeter.want) { for (bi in 0..15) { val y = abs(sp[bi].p(mono)); spE[bi] = if (y > spE[bi]) y else spE[bi] * spDecay } }
             if (anOn) { val kk = anK; anLo += (mLp1 * mLp1 - anLo) * kk; val md = mLp2 - mLp1; anMid += (md * md - anMid) * kk; val hh = mono - mLp2; anHi += (hh * hh - anHi) * kk }
-            pb = max(pb, abs(mLp1)); pm = max(pm, abs(mLp2 - mLp1)); pt = max(pt, abs(mono - mLp2))
+            pbW = max(pbW, abs(mLp1)); pmW = max(pmW, abs(mLp2 - mLp1)); ptW = max(ptW, abs(mono - mLp2))
+            wN++
+            if (wN >= winFrames) { rhythmStep(pbW, pmW, ptW, wN / fs); pbW = 0.0; pmW = 0.0; ptW = 0.0; wN = 0 }
             if (!on) {
                 var bl = l; var br = r
                 if (monoOn) { val mm = (l + r) * 0.5; bl = mm; br = mm }
@@ -429,11 +435,7 @@ class DspAudioProcessor : AudioProcessor {
         }
         while (b.hasRemaining()) b.get()
         if (DspMeter.want) for (bi in 0..15) DspMeter.bands[bi] = ((20 * log10(max(spE[bi] * 2.0, 1e-7)) + 60.0) / 60.0).coerceIn(0.0, 1.0)
-        gBass = max(pb, max(gBass * 0.9995, 0.02)); gMid = max(pm, max(gMid * 0.9995, 0.02)); gTre = max(pt, max(gTre * 0.9995, 0.01))
-        bassMeter = max((pb / gBass).coerceIn(0.0, 1.0), bassMeter * 0.8)
-        midMeter = max((pm / gMid).coerceIn(0.0, 1.0), midMeter * 0.8)
-        trebleMeter = max((pt / gTre).coerceIn(0.0, 1.0), trebleMeter * 0.8)
-        LegacyBridge.rhythm(bassMeter.toFloat(), midMeter.toFloat(), trebleMeter.toFloat())
+        if (wN > 0) rhythmStep(pbW, pmW, ptW, wN / fs)
         buffer.flip()
         var pk = 0.0
         if (on) {
@@ -455,6 +457,21 @@ class DspAudioProcessor : AudioProcessor {
         if (autoMode != 2 && (autoLowCur != 0.0 || autoHighCur != 0.0)) { autoLowCur = 0.0; autoHighCur = 0.0 }
         DspMeter.peak = max(pk, DspMeter.peak * 0.85)
         DspMeter.gainReductionDb = if (on) -20 * log10(max(genv, 1e-6)) else 0.0
+    }
+
+    /** Un paso del medidor de ritmo. La caida se mide en segundos, no por bloque, para que el efecto
+     *  responda igual con MP3 (bloques de ~26 ms) que con FLAC (bloques de ~93 ms). */
+    private fun rhythmStep(pb: Double, pm: Double, pt: Double, dt: Double) {
+        if (dt <= 0.0) return
+        val dec = exp(-dt / 0.117)   // la misma caida que el 0.8 por bloque de 26 ms a 44.1 kHz
+        val decG = exp(-dt / 52.0)   // seguimiento lento del nivel, tambien en segundos
+        gBass = max(pb, max(gBass * decG, 0.02))
+        gMid = max(pm, max(gMid * decG, 0.02))
+        gTre = max(pt, max(gTre * decG, 0.01))
+        bassMeter = max((pb / gBass).coerceIn(0.0, 1.0), bassMeter * dec)
+        midMeter = max((pm / gMid).coerceIn(0.0, 1.0), midMeter * dec)
+        trebleMeter = max((pt / gTre).coerceIn(0.0, 1.0), trebleMeter * dec)
+        LegacyBridge.rhythm(bassMeter.toFloat(), midMeter.toFloat(), trebleMeter.toFloat())
     }
 
     override fun queueEndOfStream() {

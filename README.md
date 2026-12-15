@@ -17,7 +17,7 @@ Si el proyecto te sirve y quieres que siga, puedes invitarme un café en [Ko-fi]
 
 Reproductor de música para Android que suena con un motor de audio propio encima de Media3: ecualizador paramétrico de hasta 32 bandas, AutoEq, efectos, un perfil de sonido guardado por salida, letras, carátulas y una mascota que vive dentro del reproductor. Sin cuenta, sin servidores y sin analítica. Interfaz en español.
 
-Versión actual: **29.50** (versionCode 2950).
+Versión actual: **29.53** (versionCode 2953).
 
 ## Capturas
 

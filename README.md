@@ -79,7 +79,7 @@ Teti es la mascota del reproductor: un personaje atrapado dentro de la app que b
 
 ## Estado
 
-Proyecto en desarrollo activo, versión 29.50.
+Proyecto en desarrollo activo, versión 29.53.
 
 Probado en:
 
@@ -88,7 +88,7 @@ Probado en:
 
 No está probado en otros teléfonos. Si algo falla en el tuyo, sirve saberlo.
 
-Todavía no hay APK publicado. El árbol depende de `app/libs/legacy.jar`, clases compiladas de versiones anteriores de este mismo proyecto cuya fuente se está recuperando (ver [NOTICE.md](NOTICE.md)). Mientras esa fuente no esté en el repositorio, aquí no se publican binarios.
+El APK de cada versión se publica en [Releases](https://github.com/penaprotocol142/teti-sound/releases). El árbol depende de `app/libs/legacy.jar`, clases compiladas de versiones anteriores de este mismo proyecto cuya fuente se está recuperando (ver [NOTICE.md](NOTICE.md)): esa parte del código todavía no se puede recompilar desde fuente.
 
 ## Compilar
 

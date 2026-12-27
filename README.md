@@ -9,15 +9,20 @@
 
 ## Descargar
 
+Última versión: **29.53** (versionCode 2953), 20,4 MB. Requiere Android 8.0 o superior.
+
 La última versión está en [Releases](https://github.com/penaprotocol142/teti-sound/releases/latest). Baja el APK y ábrelo desde el teléfono.
 
-El APK va firmado con la llave del proyecto. A partir de esta versión las actualizaciones se instalan encima sin desinstalar; si vienes de una versión de prueba anterior, desinstálala una vez.
+1. Abre el APK desde el teléfono.
+2. Android pedirá permitir la instalación desde esa fuente. Concédelo para el navegador o el gestor de archivos con el que lo abras.
+3. Si vienes de una versión de prueba anterior, desinstálala una vez: iba firmada con otra llave.
+
+El APK va firmado con la llave del proyecto. A partir de esta versión las actualizaciones se instalan encima sin desinstalar.
 
 Si el proyecto te sirve y quieres que siga, puedes invitarme un café en [Ko-fi](https://ko-fi.com/penaprotocol).
 
 Reproductor de música para Android que suena con un motor de audio propio encima de Media3: ecualizador paramétrico de hasta 32 bandas, AutoEq, efectos, un perfil de sonido guardado por salida, letras, carátulas y una mascota que vive dentro del reproductor. Sin cuenta, sin servidores y sin analítica. Interfaz en español.
 
-Versión actual: **29.53** (versionCode 2953).
 
 ## Donaciones
 
